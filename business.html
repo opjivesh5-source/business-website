@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Stationery Store</title>
+<style>
+body {font-family: Arial; margin:0; background:#f3f4f6;}
+header {background:#131921; color:white; padding:10px; display:flex; align-items:center; justify-content:space-between;}
+header h2 {margin:0; font-size:18px;}
+.search {width:50%; padding:8px; border-radius:4px; border:none;}
+.banner {background:#2563eb; color:white; text-align:center; padding:10px; font-weight:bold;}
+.container {padding:10px;}
+.products {display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:15px;}
+.product {background:white; padding:10px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1); transition:0.2s;}
+.product:hover {transform:scale(1.03);} 
+.product img {width:100%; height:120px; object-fit:contain;}
+.price {color:#b12704; font-weight:bold;}
+button {background:#ffd814; border:none; padding:6px; width:100%; margin-top:5px; cursor:pointer; border-radius:6px;}
+.qty {display:flex; justify-content:center; gap:5px; margin-top:5px;}
+#cart {position:relative; width:100%; background:white; padding:10px; margin-top:20px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1);} 
+input {width:100%; padding:6px; margin:5px 0;}
+.total {font-weight:bold;}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Your Store</h2>
+<input class="search" placeholder="Search products..." onkeyup="searchProduct(this.value)">
+</header>
+
+<div class="banner">Buy above ₹500 & get 5% OFF 🎉 | Cash on Delivery</div>
+
+<div class="container">
+<div class="products" id="productList"></div>
+
+<div id="cart">
+<h3>🛒 Cart</h3>
+<ul id="cartItems"></ul>
+<p class="total">Total: ₹<span id="total">0</span></p>
+<p class="total">Final: ₹<span id="finalTotal">0</span></p>
+
+<h4>Details</h4>
+<input id="name" placeholder="Name">
+<input id="phone" placeholder="Phone">
+<input id="address" placeholder="Address">
+<input id="note" placeholder="Note (optional)">
+
+<button onclick="placeOrder()">Place Order</button>
+
+<h4>📜 History</h4>
+<ul id="historyList"></ul>
+</div>
+</div>
+
+<script>
+const products = [
+{name:"Ball Pen Blue", price:7, img:"https://cdn.pixabay.com/photo/2013/07/12/19/21/pen-154767_1280.png"},
+{name:"Ball Pen Black", price:7, img:"https://cdn.pixabay.com/photo/2013/07/12/19/21/pen-154767_1280.png"},
+{name:"Gel Pen Blue", price:7, img:"https://cdn.pixabay.com/photo/2017/01/31/13/14/pen-2026774_1280.png"},
+{name:"Gel Pen Black", price:7, img:"https://cdn.pixabay.com/photo/2017/01/31/13/14/pen-2026774_1280.png"},
+{name:"Trimax", price:60, img:"https://cdn.pixabay.com/photo/2016/03/31/19/56/pen-1295703_1280.png"},
+{name:"Parker", price:300, img:"https://cdn.pixabay.com/photo/2014/04/03/10/32/pen-310027_1280.png"},
+{name:"Fountain Pen", price:100, img:"https://cdn.pixabay.com/photo/2017/01/31/13/14/fountain-pen-2026775_1280.png"},
+{name:"Natraj Pencil", price:8, img:"https://cdn.pixabay.com/photo/2014/04/03/10/32/pencil-310028_1280.png"},
+{name:"Color Pencils", price:50, img:"https://cdn.pixabay.com/photo/2016/11/29/05/08/pencils-1868502_1280.jpg"},
+{name:"Crayons", price:40, img:"https://cdn.pixabay.com/photo/2017/06/02/18/24/crayons-2367023_1280.jpg"},
+{name:"Sketch Pens", price:60, img:"https://cdn.pixabay.com/photo/2016/11/29/09/32/markers-1869521_1280.jpg"},
+{name:"Eraser", price:5, img:"https://cdn.pixabay.com/photo/2013/07/12/18/39/eraser-153821_1280.png"},
+{name:"Sharpener", price:5, img:"https://cdn.pixabay.com/photo/2013/07/12/18/39/sharpener-153822_1280.png"}
+];
+
+let cart={}, total=0;
+
+function loadProducts(list=products){
+  document.getElementById("productList").innerHTML="";
+  list.forEach((p,i)=>{
+    let div=document.createElement("div");
+    div.className="product";
+    div.innerHTML=`<img src="${p.img}"><h4>${p.name}</h4><p class="price">₹${p.price}</p>
+    <div class="qty">
+      <button onclick="changeQty(${i},-1)">-</button>
+      <span id="qty${i}">0</span>
+      <button onclick="changeQty(${i},1)">+</button>
+    </div>`;
+    document.getElementById("productList").appendChild(div);
+  });
+}
+
+function searchProduct(val){
+  let filtered=products.filter(p=>p.name.toLowerCase().includes(val.toLowerCase()));
+  loadProducts(filtered);
+}
+
+function changeQty(i,d){
+  if(!cart[i]) cart[i]=0;
+  cart[i]+=d; if(cart[i]<0) cart[i]=0;
+  updateCart();
+}
+
+function updateCart(){
+  let list=document.getElementById("cartItems");
+  list.innerHTML=""; total=0;
+  for(let i in cart){
+    if(cart[i]>0){
+      let p=products[i]; let q=cart[i];
+      let li=document.createElement("li");
+      li.textContent=`${p.name} x${q}`;
+      list.appendChild(li);
+      total+=p.price*q;
+      document.getElementById("qty"+i).textContent=q;
+    }
+  }
+  let final= total>=500? total*0.95: total;
+  document.getElementById("total").innerText=total;
+  document.getElementById("finalTotal").innerText=Math.round(final);
+}
+
+function placeOrder(){
+  let name=nameField.value, phone=phoneField.value, address=addressField.value;
+  if(!name||!phone||!address||total===0){alert("Fill details / cart empty");return;}
+  let final= total>=500? total*0.95: total;
+  fetch("https://formsubmit.co/ajax/opjivesh5@gmail.com",{
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({message:name+" Order ₹"+final})
+  }).then(()=>{
+    alert("Thanks for buying! 🎉");
+    saveHistory(name+" ₹"+final);
+    cart={}; updateCart();
+    window.scrollTo({top:document.body.scrollHeight, behavior:'smooth'});
+  });
+}
+
+function saveHistory(o){
+  let h=JSON.parse(localStorage.getItem("h")||"[]");
+  h.push(o); localStorage.setItem("h",JSON.stringify(h)); loadHistory();
+}
+
+function loadHistory(){
+  let h=JSON.parse(localStorage.getItem("h")||"[]");
+  let list=document.getElementById("historyList"); list.innerHTML="";
+  h.forEach(x=>{let li=document.createElement("li"); li.textContent=x; list.appendChild(li);});
+}
+
+const nameField=document.getElementById("name");
+const phoneField=document.getElementById("phone");
+const addressField=document.getElementById("address");
+
+loadProducts(); loadHistory();
+</script>
+
+</body>
+</html>
